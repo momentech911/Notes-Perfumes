@@ -1,0 +1,32 @@
+# NOTE Perfume Market
+
+Online store front for NOTE Perfume Market, in English and Arabic. Plain HTML, CSS and JavaScript: nothing to install or build.
+
+## Open it
+
+Open `index.html` in a browser, or run `python3 -m http.server` in this folder and visit http://localhost:8000.
+
+## What is where
+
+| Path | What it holds |
+| --- | --- |
+| `index.html` | Page structure and fixed text |
+| `css/styles.css` | Colours, fonts, sizes and phone, tablet and desktop layouts |
+| `js/products.js` | The perfume list in both languages. Edit names, prices and scents here |
+| `js/i18n.js` | Arabic text, prices and counts |
+| `js/store.js` | Shop, filters, sorting, product page, bag and checkout |
+| `img/` | Bottle photos, with the cap on and off |
+| `tools/build-single-file.py` | Packs everything into one HTML file for sending |
+| `tools/retouch-photos.py` | Record of how the shop photos were retouched (needs the original photos) |
+
+Fonts: Amiri for headings (the closest match to the logo), Poppins for English text, IBM Plex Sans Arabic for Arabic text.
+
+## Before launch
+
+This is a preview. It does not take payments or send orders.
+
+- Real from the shop signs: the 30, 50 and 100 ml sizes, and the prices and accords of Bombshell, Valaya, Athenais and L'Interdit (except the L'Interdit 100 ml price).
+- Samples to replace: all other perfumes, prices and scents, and the delivery terms (QAR 20, free from QAR 200).
+- All bottle colours come from one retouched photo. Replace them with a photo of each product.
+- Check the use of other brands' names with a trademark adviser.
+- Have a native speaker review the Arabic text.
