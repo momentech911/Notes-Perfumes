@@ -67,7 +67,7 @@ describe('colour tokens', () => {
     expect(root['--gray-100']).toBe('var(--palette-gray-100, 243 244 246)');
     expect(root['--gray-900']).toBe('var(--palette-gray-900, 17 24 39)');
     expect(root['--theme-surface']).toBe('var(--palette-surface, 255 255 255)');
-    expect(root['--main-text-color']).toBe('var(--palette-main-hex, #231f1e)');
+    expect(root['--main-text-color']).toBe('var(--palette-main-hex, #000000)');
     expect(root['--theme-footer']).toBe('var(--palette-surface-alt, 244 247 242)');
   });
 

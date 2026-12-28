@@ -16,7 +16,7 @@ describe('StorePalette', () => {
   it('writes nothing for a store without a colour scheme, or one at the theme colours', () => {
     const { container, rerender } = render(<StorePalette />);
     expect(container.innerHTML).toBe('');
-    theme.settings = { color_scheme: { primary: '#6d8f50', background: '#ffffff', text: '#231f1e' } };
+    theme.settings = { color_scheme: { primary: '#6d8f50', background: '#ffffff', text: '#000000' } };
     rerender(<StorePalette />);
     expect(container.innerHTML).toBe('');
   });

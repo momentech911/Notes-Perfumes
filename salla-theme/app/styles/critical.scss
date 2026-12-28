@@ -25,6 +25,8 @@
 @import './04-components/mobile-page-title';
 @import './04-components/home-blocks';
 @import './04-components/slider';
+@import './04-components/note';
+@import './04-components/note-shell';
 
 @import './05-utilities/font-customization';
 
@@ -34,7 +36,7 @@
 }
 
 body {
-  font-family: var(--font-main);
+  font-family: var(--note-sans);
 }
 
 /* The page colour, so a colour scheme's tinted page shows from the first paint. */

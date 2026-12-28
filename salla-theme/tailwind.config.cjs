@@ -95,8 +95,8 @@ module.exports = {
       // app/styles/01-settings/global.scss, which Salla's web components and the
       // buy-now and Apple Pay buttons read.
       borderRadius: {
-        DEFAULT: '16px',
-        large: '22px',
+        DEFAULT: '0px',
+        large: '0px',
       },
       fontSize: {
         'title-size': '42px',

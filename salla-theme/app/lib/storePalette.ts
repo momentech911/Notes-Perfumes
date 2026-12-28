@@ -9,7 +9,7 @@
 export const PALETTE_DEFAULTS = {
   background: '#ffffff',
   surface: '#ffffff',
-  text: '#231f1e',
+  text: '#000000',
 } as const;
 
 type Rgb = [number, number, number];

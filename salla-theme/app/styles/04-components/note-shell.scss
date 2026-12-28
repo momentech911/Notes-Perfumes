@@ -1,0 +1,148 @@
+/* NOTE's look on the parts every page shares: headings, header, footer, buttons and product cards. */
+body {
+  font-size: 15px;
+}
+
+.app-inner :is(h1, h2, h3),
+.s-block__title h2,
+.s-slider-block__title h2 {
+  font-family: var(--note-serif);
+  font-weight: 400;
+}
+
+.s-block__title h2,
+.s-slider-block__title h2,
+h2.s-slider-block__title {
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.2;
+}
+
+/* Header: menu, centred logo, actions, on one white line. */
+@media (min-width: 1024px) {
+  .site-header--default .site-header__bar-inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .site-header--default .site-header__nav-toggle {
+    display: none;
+  }
+
+  .site-header--default .site-header__mainmenu {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .site-header--default .site-header__brand {
+    grid-area: 1 / 2;
+  }
+
+  .site-header--default .site-header__actions {
+    grid-area: 1 / 3;
+  }
+}
+
+.header-action {
+  color: rgb(var(--theme-main));
+}
+
+/* The ad line and top bar are NOTE's black strip, whatever the store colour. */
+body.topnav-is-dark .site-header__topnav {
+  background: #000;
+}
+
+body.footer-is-dark .store-footer {
+  background: #000;
+}
+
+.store-footer h3 {
+  font-size: 19px;
+}
+
+/* Product cards: the bottle stands on beige, text on the page below it, no frame. */
+.s-product-card-vertical {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+
+  .s-product-card-image {
+    background: var(--note-beige);
+    margin-bottom: 14px;
+
+    img {
+      object-fit: contain;
+      padding: 8% 0 6%;
+      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+
+  &:hover .s-product-card-image img {
+    transform: translateY(-6px);
+  }
+
+  .s-product-card-content {
+    padding: 0;
+    text-align: start;
+  }
+}
+
+/* `auto` ratio follows each photo, and NOTE's bottles are tall: one shape for every tile instead. */
+.product-card-img--auto .s-product-card-vertical .s-product-card-image {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.s-product-card-content-title {
+  font-family: var(--note-serif);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.s-product-card-content-subtitle {
+  color: var(--note-mute);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-product-card-image img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+body.footer-is-dark .store-footer__inner {
+  background: #000;
+}
+
+/* The store has one logo, black on clear: turn it white on the black footer. */
+body.footer-is-dark .store-footer__logo img {
+  filter: brightness(0) invert(1);
+}
+
+/* Prices are black; only a real sale price keeps its red. */
+.s-product-card-starting-price h4 {
+  color: inherit;
+}
+
+/* Product tabs: plain text on white, the open one underlined. */
+.s-block--featured-products .tabs:not(.tabs--inline) {
+  background: none;
+  height: auto;
+  gap: 24px;
+
+  .tab-trigger {
+    padding-inline: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: inherit;
+
+    &:hover,
+    &.is-active {
+      border-color: currentColor;
+      background: none;
+      color: inherit;
+    }
+  }
+}

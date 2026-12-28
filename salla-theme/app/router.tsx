@@ -30,6 +30,10 @@ import {
   FeaturedProductsWithSpecialProduct,
 } from './components/home/FeaturedProducts';
 import { PhotosSliderWithText } from './components/home/PhotosSliderWithText';
+import { NoteCategories } from './components/home/NoteCategories';
+import { NoteGiftBoxes } from './components/home/NoteGiftBoxes';
+import { NoteHero } from './components/home/NoteHero';
+import { NoteScents } from './components/home/NoteScents';
 import { registerThemeHooks } from './hooks';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
@@ -82,12 +86,21 @@ registerHomeComponents({
   'slider-products-with-header': SliderProductsWithHeader,
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
+  // NOTE's own blocks, declared in twilight.json as `home.note-*`.
+  'note-hero': NoteHero,
+  'note-gift-boxes': NoteGiftBoxes,
+  'note-categories': NoteCategories,
+  'note-scents': NoteScents,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
 registerHomeComponentConfig({
+  'note-hero': { height: '600px', className: 's-block--note-hero' },
+  'note-gift-boxes': { height: '480px', className: 's-block' },
+  'note-categories': { height: '500px', className: 's-block' },
+  'note-scents': { height: '560px', className: 's-block s-block--full-bg' },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

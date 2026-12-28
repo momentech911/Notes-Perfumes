@@ -12,6 +12,7 @@ import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
+import { WhatsAppButton } from '../note/WhatsAppButton';
 import { StorePalette } from './StorePalette';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
@@ -203,6 +204,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
             to `.store-footer` (a "recently viewed" section on agran): inside a boundary still
             waiting, React found their nodes, failed to hydrate (React #418) and dropped them. */}
         <Footer />
+        <WhatsAppButton />
         <MobileBottomBar
           navOpen={navOpen}
           onOpenNav={() => setNavOpen(true)}

@@ -48,7 +48,7 @@ $main-text-color: var(--main-text-color);
   --theme-page: var(--palette-page, 255 255 255);
   --theme-surface: var(--palette-surface, 255 255 255);
   --theme-surface-alt: var(--palette-surface-alt, 249 250 251);
-  --theme-main: var(--palette-main, 35 31 30); // --main-text-color
+  --theme-main: var(--palette-main, 0 0 0); // --main-text-color
   --theme-muted: var(--palette-muted, 124 128 130); // --color-text
   --theme-line: var(--palette-line, 229 231 235); // gray-200
   --theme-footer: var(--palette-surface-alt, 244 247 242); // the light footer, #F4F7F2
@@ -56,7 +56,7 @@ $main-text-color: var(--main-text-color);
 
   // The older hex tokens the SCSS reads directly.
   --infinte-color: #c9c9c9;
-  --main-text-color: var(--palette-main-hex, #231f1e);
+  --main-text-color: var(--palette-main-hex, #000000);
   --main-text-color-dark: #2b2d34;
   --bg-gray: #c6c7ce1a;
   --color-grey: #f5f7f9;
@@ -64,6 +64,19 @@ $main-text-color: var(--main-text-color);
 }
 
 // Default CSS custom properties (can be overridden by consuming theme)
+/* NOTE's palette and typefaces. Beige tones and lines are the brand's; page, surface and text follow the
+   merchant's colour scheme. */
+:root {
+  --note-beige: #f1e9dd;
+  --note-sand: #dfd0ba;
+  --note-line: #e3dacb;
+  --note-edge: #958772;
+  --note-mute: #665b4d;
+  --note-serif: Amiri, 'Times New Roman', serif;
+  --note-sans: Poppins, 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --note-bottle: clamp(210px, 25vw, 340px);
+}
+
 :root {
   // The theme's one corner radius, read from `borderRadius.DEFAULT` in
   // tailwind.config.cjs (Tailwind's `rounded`). Twilight web components read only

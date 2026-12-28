@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
 import { blockLimit } from './blockLimit';
+import { pickerIds } from './pickers';
 
 /** The product settings of the `products-slider` block. */
 export interface ProductsBlockSettings {
@@ -18,6 +19,21 @@ export function blockProductsQuery(data: ProductsBlockSettings) {
     sourceValue: data.products?.source_value ?? undefined,
     perPage: blockLimit(data.limit),
   });
+}
+
+/** The hero block's settings (`home.note-hero`). */
+export interface HeroData {
+  title?: string;
+  text?: string;
+  buttons?: Array<{ label?: string; url?: string; url__type?: string }>;
+  products?: unknown;
+  [key: string]: unknown;
+}
+
+/** The perfumes in the hero. Without ids the API would list the whole shop, so ask only when there are some. */
+export function heroProductsQuery(data: HeroData) {
+  const ids = pickerIds(data.products);
+  return product.queries.list({ source: 'selected', sourceValue: ids, perPage: Math.max(ids.length, 1) });
 }
 
 type HomeBlock = { path?: string };
@@ -41,10 +57,11 @@ export async function loadFirstBlockProducts(
   blocks: HomeBlock[] | undefined,
   queryClient: QueryClient
 ): Promise<void> {
+  const hero = blocks?.[0]?.path === 'note-hero' ? (blocks[0] as HeroData) : undefined;
   const first = firstProductsBlock(blocks);
-  if (!first) return;
+  if (!first && !pickerIds(hero?.products).length) return;
 
-  const query = blockProductsQuery(first);
+  const query = first ? blockProductsQuery(first) : heroProductsQuery(hero as HeroData);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = await Promise.race([
     // Never rejects: a failed query is left for the browser to fetch.

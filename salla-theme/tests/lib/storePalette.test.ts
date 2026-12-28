@@ -8,7 +8,7 @@ describe('paletteVars', () => {
     expect(paletteVars(undefined)).toEqual({});
     expect(paletteVars({})).toEqual({});
     expect(paletteVars({ primary: '#6d8f50', ...PALETTE_DEFAULTS })).toEqual({});
-    expect(paletteVars({ background: '#FFF', text: '#231F1E' })).toEqual({});
+    expect(paletteVars({ background: '#FFF', text: '#000000' })).toEqual({});
   });
 
   it('mixes the surfaces, lines and muted text from the page and text colours', () => {
@@ -38,7 +38,7 @@ describe('paletteVars', () => {
   it('keeps the default for a colour the scheme leaves out or sends as no hex', () => {
     const vars = paletteVars({ background: '#f2fbf9', text: 'red' });
     expect(vars['--palette-page']).toBe('242 251 249');
-    expect(vars['--palette-main']).toBe('35 31 30');
+    expect(vars['--palette-main']).toBe('0 0 0');
   });
 });
 
