@@ -14,7 +14,7 @@ const art=p=>`<article class="card">${card(p,F.z)}</article>`;
 
 // ---- home ----
 $('total').textContent=P.length;
-let shelf='best';const drawShelf=()=>{$('homeGrid').innerHTML=(shelf==='best'?BEST_SELLERS:NEW_IN).map(get).map(art).join('');$('shelf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===shelf))};
+let shelf='best';const drawShelf=()=>{$('homeGrid').innerHTML=(shelf==='best'?BEST_SELLERS:NEW_IN).slice(0,8).map(get).map(art).join('');$('shelf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===shelf))};
 $('shelf').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==shelf){shelf=l;drawShelf();if(!calm.matches)$('homeGrid').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}};
 const drawHome=homeUi({img,nm,by,Cap,get});
 const home=()=>{drawHome();
@@ -40,8 +40,8 @@ const ok=(p,skip)=>(skip==='cat'||(!F.cat||p.cat===F.cat)&&(!F.col||COL[F.col][1
 const range=()=>{const a=P.map(p=>p.p[F.z]);return [Math.min(...a),Math.max(...a)]};
 const upTo=()=>(isAr()?'حتى ':'Up to ')+money(F.max);
 const setMax=()=>{const [a,b]=range();$('max').min=a;$('max').max=b;$('max').value=F.max=b};
-const shop=anim=>{const s=$('sort').value,r=P.filter(p=>ok(p)),z=F.z,[,hi]=range();
- r.sort((a,b)=>s==='lo'?a.p[z]-b.p[z]||a.i-b.i:s==='hi'?b.p[z]-a.p[z]||a.i-b.i:s==='az'?nm(a).localeCompare(nm(b),lang):s==='house'?L(a.house).localeCompare(L(b.house),lang)||nm(a).localeCompare(nm(b),lang):a.i-b.i);
+const shop=anim=>{const s=$('sort').value,r=P.filter(p=>ok(p)),z=F.z,[,hi]=range(),own={'best-sellers':BEST_SELLERS,'new-in':NEW_IN}[F.col]; // these two keep the order chosen in the admin panel
+ r.sort((a,b)=>s==='lo'?a.p[z]-b.p[z]||a.i-b.i:s==='hi'?b.p[z]-a.p[z]||a.i-b.i:s==='az'?nm(a).localeCompare(nm(b),lang):s==='house'?L(a.house).localeCompare(L(b.house),lang)||nm(a).localeCompare(nm(b),lang):own?own.indexOf(a.slug)-own.indexOf(b.slug):a.i-b.i);
  const g=$('shopGrid'),up=()=>{for(const [p,n] of nodes)if(!r.includes(p))n.remove();
   for(const p of r){const n=nodes.get(p);n.querySelector('[data-pr]').textContent=money(p.p[z]);n.querySelector('[data-sz]').textContent=SZ(z);n.isConnected&&g.moveBefore?g.moveBefore(n,null):g.append(n)}};
  if(anim&&!mq.matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(g.startViewTransition)g.startViewTransition(up);else if(document.startViewTransition)document.startViewTransition(up);else up()}else up();
@@ -87,6 +87,7 @@ const draw=()=>{try{localStorage.setItem('note-bag',JSON.stringify(bag))}catch{}
  $('side').innerHTML=`<h2>${L('Your order')}</h2>`+(n?`<ul>${bag.map(l=>`<li><span>${lineName(l)}${isAr()?'،':','} ${lineSub(l)}${l.q>1?' × '+l.q:''}${inBox(l)}</span><span>${money(unit(l)*l.q)}</span></li>`).join('')}</ul>${sums()}`:`<p>${L('Your bag is empty')}</p><a class="link" href="#shop">${L('Shop all perfumes')}</a>`);$('place').disabled=!n;$('place').style.opacity=n?1:.4};
 const add=(s,z)=>{const l=bag.find(l=>l.s===s&&l.z===z);l?l.q++:bag.push({s,z,q:1});draw();if(!$('bag').open)$('bag').showModal()};
 const addBox=box=>{const l=bag.find(l=>l.box&&l.box.join()===box.join());l?l.q++:bag.push({box:[...box],q:1});draw();if(!$('bag').open)$('bag').showModal()};
+const drawAdmin=adminUi({img,nm,by,get});
 const drawGifts=giftUi({img,nm,by,get,addBox});
 $('bagBtn').onclick=()=>$('bag').showModal();$('menuBtn').onclick=()=>$('menu').showModal();$('fBtn').onclick=()=>$('fd').showModal();
 $('lines').onclick=e=>{const b=e.target.closest('[data-q]');if(b){const i=+b.dataset.i,q=+b.dataset.q;const gone=!q||!(bag[i].q+=q);if(gone)bag.splice(i,1);draw();(!gone&&$('lines').querySelector(`[data-i="${i}"][data-q="${q}"]`)||$('bag').querySelector('[data-close]')).focus()}};
@@ -104,9 +105,9 @@ const drawWa=()=>{const p=document.body.dataset.v==='prod'&&cur,m=isAr()?`مرح
 
 // ---- routes ----
 
-const route=ev=>{const h=location.hash.slice(1),p=get(h),c=CAT.find(c=>c.toLowerCase()===h),f=FAM[h],v=p?'prod':isShop(h)?'shop':h==='gift-box'?'gift':h==='checkout'?'checkout':h==='order-placed'&&$('doneText').textContent?'done':'start';
+const route=ev=>{const h=location.hash.slice(1),p=get(h),c=CAT.find(c=>c.toLowerCase()===h),f=FAM[h],v=p?'prod':isShop(h)?'shop':h==='gift-box'?'gift':h==='admin'?'admin':h==='checkout'?'checkout':h==='order-placed'&&$('doneText').textContent?'done':'start';
  const was=!$('v-shop').hidden;if(was&&v!=='shop')shopY=leaveY;
- for(const x of['start','shop','gift','prod','checkout','done'])$('v-'+x).hidden=x!==v;
+ for(const x of['start','shop','gift','admin','prod','checkout','done'])$('v-'+x).hidden=x!==v;
  document.body.dataset.v=v;if(p)product(p);drawWa();if(v==='start')drawShelf();
  const back=ev&&!nav&&!was&&h===lastShop;
  if(v==='shop'){if(!nav&&h!==lastShop)clear();if(f){if(h!==lastShop){clear();F.cat='';F.fam.add(h)}}else F.cat=c||'';F.col=COL[h]?h:'';lastShop=h;shop()}
@@ -117,7 +118,7 @@ let leaveY=0;addEventListener('scroll',()=>{if(!$('v-shop').hidden&&isShop(locat
 history.scrollRestoration='manual';
 addEventListener('hashchange',route);
 // Redraw everything in the chosen language, keeping filters, bag, size and scroll position.
-const render=()=>{translatePage();home();drawGifts();panel();const m=F.max;setMax();$('max').value=F.max=Math.min(m,F.max);
+const render=()=>{translatePage();home();drawGifts();drawAdmin();panel();const m=F.max;setMax();$('max').value=F.max=Math.min(m,F.max);
  for(const [p,n] of nodes)n.innerHTML=card(p,F.z);shop();draw();thanks();
  if(!$('v-start').hidden)drawShelf();if(!$('v-prod').hidden&&cur)product(cur,1);drawWa()};
 $('lang').onclick=()=>{const y=scrollY;lang=isAr()?'en':'ar';try{localStorage.setItem('note-lang',lang)}catch{}render();scrollTo({top:y,behavior:'instant'})};

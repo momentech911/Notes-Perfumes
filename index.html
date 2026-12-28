@@ -48,6 +48,10 @@
 <div class="gBar"><div><span id="gCount" role="status"></span><span id="gPrice"></span></div><button class="btn" id="gAdd"></button></div></div>
 <div><div class="chips" id="gCats" role="group" aria-label="Category"></div><ul id="gList"></ul></div></div></div></section>
 
+<section id="v-admin" hidden><div class="wrap pg"><h1 tabindex="-1">Admin panel</h1><p class="mute">Choose the perfumes in each list and their order. In this preview, changes show only on this device.</p>
+<div class="aTop"><div class="seg" id="aTabs" role="group" aria-label="Category"><button data-k="best">Best sellers</button><button data-k="new">New in</button></div><button class="link" id="aReset">Back to the samples</button><a class="link" href="#start">See the store</a><p id="aNote" role="status"></p></div>
+<div class="aLists" id="aLists"><div><h2 id="aOnT"></h2><ul id="aOn"></ul></div><div><h2>More perfumes</h2><ul id="aOff"></ul></div></div></div></section>
+
 <section id="v-prod" hidden><div class="wrap" style="padding-top:12px"><div id="prod"></div></div><div class="wrap sec"><div class="top"><h2>Similar scents</h2></div><div class="grid" id="also"></div></div></section>
 
 <section id="v-checkout" hidden><div class="wrap sec" style="padding-top:48px"><h1 tabindex="-1">Checkout</h1><div class="co"><form id="form">
@@ -59,7 +63,7 @@
 </main>
 
 <footer class="black"><div class="wrap"><div><svg fill="#fff" role="img" aria-label="NOTE Perfume Market"><use href="#logo"/></svg></div>
-<div><h3>Shop</h3><a href="#best-sellers">Best sellers</a><a href="#new-in">New in</a><a href="#gift-box">Gift boxes</a></div>
+<div><h3>Shop</h3><a href="#best-sellers">Best sellers</a><a href="#new-in">New in</a><a href="#gift-box">Gift boxes</a><a href="#admin">Admin panel</a></div>
 <div><h3>Scents</h3><a href="#floral">Floral</a><a href="#fresh">Fresh and citrus</a><a href="#woody">Woody</a></div>
 <div><h3>Delivery</h3><p>QAR 20 across Qatar. Free on orders of QAR 200 or more.</p></div>
 <p class="sample">NOTE makes its own perfumes. Names such as Bombshell or Sauvage belong to their owners and only say which scent inspired ours; NOTE is not connected to those brands. Preview store: the range, scent details, most prices and delivery terms are samples.</p></div></footer>
@@ -75,6 +79,7 @@
 <script src="js/products.js"></script>
 <script src="js/home.js"></script>
 <script src="js/gifts.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/store.js"></script>
 
 </body></html>
