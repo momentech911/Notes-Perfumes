@@ -67,14 +67,14 @@ const PRODUCTS = [
 const BEST_SELLERS = ["bombshell", "valaya", "sauvage", "athenais", "baccarat-rouge-540", "black-opium", "linterdit", "bleu-de-chanel"];
 const NEW_IN = ["la-vie-est-belle", "santal-33", "lost-cherry", "acqua-di-gio", "tobacco-vanille", "1-million", "good-girl", "coco-mademoiselle"];
 
-// Gift boxes. The key is the number of bottles; size is which price to use (0 = 30 ml, 1 = 50 ml, 2 = 100 ml).
+// Gift boxes. Small, medium and large bottles each have their own box and are never mixed.
 // A box costs the sum of its bottles minus the cheapest one: that bottle is free.
 const GIFT = {
-  boxes: { 5: { size: 0 }, 3: { size: 2 } },
-  sets: [
-    { name: "Women’s box", items: ["bombshell", "valaya", "athenais", "black-opium", "delina"] },
-    { name: "Men’s box", items: ["sauvage", "bleu-de-chanel", "aventus", "acqua-di-gio", "1-million"] },
-    { name: "Women’s box", items: ["valaya", "delina", "coco-mademoiselle"] },
-    { name: "Men’s box", items: ["sauvage", "bleu-de-chanel", "aventus"] },
+  boxes: [5, 3, 3], // bottles in a 30 ml, 50 ml and 100 ml box; one size per box
+  sets: [ // size: 0 = 30 ml, 1 = 50 ml, 2 = 100 ml
+    { name: "Women’s box", size: 0, items: ["bombshell", "valaya", "athenais", "black-opium", "delina"] },
+    { name: "Men’s box", size: 0, items: ["sauvage", "bleu-de-chanel", "aventus", "acqua-di-gio", "1-million"] },
+    { name: "Women’s box", size: 1, items: ["valaya", "delina", "coco-mademoiselle"] },
+    { name: "Men’s box", size: 2, items: ["sauvage", "bleu-de-chanel", "aventus"] },
   ],
 };

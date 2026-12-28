@@ -13,11 +13,10 @@ const isShop=h=>h==='shop'||!!FAM[h]||!!COL[h]||CAT.some(c=>c.toLowerCase()===h)
 const art=p=>`<article class="card">${card(p,F.z)}</article>`;
 
 // ---- home ----
-$('total').textContent=P.length;
 let shelf='best';const drawShelf=()=>{$('homeGrid').innerHTML=(shelf==='best'?BEST_SELLERS:NEW_IN).slice(0,8).map(get).map(art).join('');$('shelf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===shelf))};
 $('shelf').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==shelf){shelf=l;drawShelf();if(!calm.matches)$('homeGrid').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})}};
 const drawHome=homeUi({img,nm,by,Cap,get});
-const home=()=>{drawHome();
+const home=rebuild=>{drawHome(rebuild);$('total').textContent=P.length;
  document.querySelectorAll('[data-c]').forEach(e=>e.textContent=perfumes(P.filter(p=>p.cat===e.dataset.c).length));
  $('fams').innerHTML=Object.entries(FAM).map(([k,v])=>`<li><a href="#${k}" data-f="${k}">${L(v)}<span>${perfumes(P.filter(p=>p.fam===k).length)}</span></a></li>`).join('')+SCENTS.map(k=>`<li><a href="#${k}" data-f="${k}">${L(COL[k][0])}<span>${perfumes(P.filter(COL[k][1]).length)}</span></a></li>`).join('');
  $('menuFam').innerHTML=Object.entries(FAM).map(([k,v])=>`<a class="s" href="#${k}">${L(v)}</a>`).join('')+SCENTS.map(k=>`<a class="s" href="#${k}">${L(COL[k][0])}</a>`).join('')};
@@ -28,13 +27,13 @@ $('fams').onpointerover=$('fams').onfocusin=e=>{const f=e.target.closest('[data-
 // ---- shop: filters, size, sort ----
 const F={cat:'',col:'',q:'',max:110,want:null,z:2,fam:new Set,acc:new Set,house:new Set,j:new Set},label=(k,v)=>k==='fam'?L(FAM[v]):k==='j'?col(v):Cap(v);
 const cnt=k=>{const m=new Map;P.forEach(p=>(k==='acc'?p.acc:[p[k]]).forEach(v=>m.set(v,(m.get(v)||0)+1)));return m};
-const topAcc=[...cnt('acc')].sort((a,b)=>b[1]-a[1]).slice(0,10).map(a=>a[0]),houses=[...cnt('house').keys()].sort();
+let topAcc,houses;const facets=()=>{topAcc=[...cnt('acc')].sort((a,b)=>b[1]-a[1]).slice(0,10).map(a=>a[0]);houses=[...cnt('house').keys()].sort()};facets();
 const opts=(k,vs,sw)=>vs.map((v,i)=>`<label class="opt"><input type="checkbox" id="f-${k}-${i}" data-k="${k}" value="${esc(v)}">${sw?`<span class="sw" style="background:${JUICE[v][1]}"></span>`:''}<span>${label(k,v)}</span><span data-n></span></label>`).join('');
-const panel=()=>{$('ff').innerHTML=`<fieldset><legend>${L('Scent family')}</legend>${opts('fam',Object.keys(FAM))}</fieldset><fieldset><legend>${L('Main accords')}</legend>${opts('acc',topAcc)}</fieldset><fieldset><legend>${L('Liquid colour')}</legend>${opts('j',Object.keys(JUICE),1)}</fieldset><fieldset><legend>${L('Price')}</legend><label><span id="maxT"></span><input id="max" type="range" step="5" aria-labelledby="maxT"></label></fieldset><fieldset><legend>${L('Inspired by')}</legend>${opts('house',houses)}</fieldset>`;
+const panel=()=>{$('ff').innerHTML=`<fieldset><legend>${L('Scent family')}</legend>${opts('fam',Object.keys(FAM))}</fieldset><fieldset><legend>${L('Main accords')}</legend>${opts('acc',topAcc)}</fieldset><fieldset><legend>${L('Liquid colour')}</legend>${opts('j',Object.keys(JUICE),1)}</fieldset><fieldset><legend>${L('Price')}</legend><label><span id="maxT"></span><input id="max" type="range" step="1" aria-labelledby="maxT"></label></fieldset><fieldset><legend>${L('Inspired by')}</legend>${opts('house',houses)}</fieldset>`;
 $('seg').innerHTML=ML.map((s,i)=>`<button data-z="${i}">${size(s)}</button>`).join('')};
 panel();
 const mq=matchMedia('(max-width:900px)'),place=()=>{$(mq.matches?'side2':'side1').append($('ff'));if(!mq.matches&&$('fd').open)$('fd').close()};mq.onchange=place;place();
-const nodes=new Map(P.map(p=>{const a=document.createElement('article');a.className='card';return [p,a]}));
+const nodes=new Map,cards=()=>{nodes.forEach(n=>n.remove());nodes.clear();for(const p of P){const a=document.createElement('article');a.className='card';nodes.set(p,a)}};cards();
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f’']/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase(),words=p=>' '+flat([p.name,p.ar,p.house,AR[p.house],p.cat,AR[p.cat],FAM[p.fam],AR[FAM[p.fam]],...p.acc,...p.acc.map(a=>AR[a])].join(' '));
 const ok=(p,skip)=>(skip==='cat'||(!F.cat||p.cat===F.cat)&&(!F.col||COL[F.col][1](p)))&&(!F.q||(t=>flat(F.q).split(/\s+/).every(w=>t.includes(' '+w)||t.includes(' ال'+w)))(words(p)))&&p.p[F.z]<=F.max&&['fam','house','j'].every(k=>skip===k||!F[k].size||F[k].has(p[k]))&&[...F.acc].every(a=>p.acc.includes(a));
 const range=()=>{const a=P.map(p=>p.p[F.z]);return [Math.min(...a),Math.max(...a)]};
@@ -75,9 +74,9 @@ $('prod').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 
 // ---- bag ----
 let noFocus=0,nav='',lastShop=null,shopY=0;
-let bag=[];try{bag=JSON.parse(localStorage.getItem('note-bag')||'[]').filter(l=>l.q>0&&(l.box?GIFT.boxes[l.box.length]&&l.box.every(get):get(l.s)?.p[l.z]))}catch{}
-// A bag line is a perfume {s: slug, z: size, q: quantity} or a gift box {box: [slugs], q}.
-const unit=l=>l.box?giftPrice(l.box):get(l.s).p[l.z],lineName=l=>l.box?L('Gift box'):nm(get(l.s)),lineSub=l=>l.box?giftSize(l.box.length):SZ(l.z),inBox=l=>l.box?`<span class="mute box">${l.box.map(s=>nm(get(s))).join(isAr()?'، ':', ')}</span>`:'';
+let bag=[];try{bag=JSON.parse(localStorage.getItem('note-bag')||'[]').map(l=>l.box&&l.z==null?{...l,z:l.box.length===5?0:2}:l).filter(l=>l.q>0&&(l.box?GIFT.boxes[l.z]===l.box.length&&l.box.every(get):get(l.s)?.p[l.z]))}catch{}
+// A bag line is a perfume {s: slug, z: size, q: quantity} or a gift box {box: [slugs], z: size, q}.
+const unit=l=>l.box?giftPrice(l.z,l.box):get(l.s).p[l.z],lineName=l=>l.box?L('Gift box'):nm(get(l.s)),lineSub=l=>l.box?giftSize(l.z):SZ(l.z),inBox=l=>l.box?`<span class="mute box">${l.box.map(s=>nm(get(s))).join(isAr()?'، ':', ')}</span>`:'';
 const sub=()=>bag.reduce((t,l)=>t+unit(l)*l.q,0),ship=()=>sub()>=SHOP.freeDeliveryFrom?0:SHOP.delivery;
 const sums=()=>`<div class="sum"><span>${L('Subtotal')}</span><span>${money(sub())}</span></div><div class="sum"><span>${L('Delivery')}</span><span>${ship()?money(ship()):L('Free')}</span></div><div class="sum t"><span>${L('Total')}</span><span>${money(sub()+ship())}</span></div>`;
 const draw=()=>{try{localStorage.setItem('note-bag',JSON.stringify(bag))}catch{}
@@ -86,8 +85,8 @@ const draw=()=>{try{localStorage.setItem('note-bag',JSON.stringify(bag))}catch{}
  $('bagSum').innerHTML=n?`<p class="mute">${!ship()?L('Your order has free delivery.'):isAr()?`أضف ${money(SHOP.freeDeliveryFrom-sub())} للحصول على توصيل مجاني.`:`Add ${money(SHOP.freeDeliveryFrom-sub())} more for free delivery.`}</p><div class="free" aria-hidden="true"><i style="transform:scaleX(${Math.min(1,sub()/SHOP.freeDeliveryFrom)})"></i></div>`+sums()+`<a class="btn full" href="#checkout">${L('Check out')}</a>`:'';
  $('side').innerHTML=`<h2>${L('Your order')}</h2>`+(n?`<ul>${bag.map(l=>`<li><span>${lineName(l)}${isAr()?'،':','} ${lineSub(l)}${l.q>1?' × '+l.q:''}${inBox(l)}</span><span>${money(unit(l)*l.q)}</span></li>`).join('')}</ul>${sums()}`:`<p>${L('Your bag is empty')}</p><a class="link" href="#shop">${L('Shop all perfumes')}</a>`);$('place').disabled=!n;$('place').style.opacity=n?1:.4};
 const add=(s,z)=>{const l=bag.find(l=>l.s===s&&l.z===z);l?l.q++:bag.push({s,z,q:1});draw();if(!$('bag').open)$('bag').showModal()};
-const addBox=box=>{const l=bag.find(l=>l.box&&l.box.join()===box.join());l?l.q++:bag.push({box:[...box],q:1});draw();if(!$('bag').open)$('bag').showModal()};
-const drawAdmin=adminUi({img,nm,by,get});
+const addBox=(z,box)=>{const l=bag.find(l=>l.box&&l.z===z&&l.box.join()===box.join());l?l.q++:bag.push({box:[...box],z,q:1});draw();if(!$('bag').open)$('bag').showModal()};
+const drawAdmin=adminUi({img,nm,by,col,FAM,refresh:()=>refresh()});
 const drawGifts=giftUi({img,nm,by,get,addBox});
 $('bagBtn').onclick=()=>$('bag').showModal();$('menuBtn').onclick=()=>$('menu').showModal();$('fBtn').onclick=()=>$('fd').showModal();
 $('lines').onclick=e=>{const b=e.target.closest('[data-q]');if(b){const i=+b.dataset.i,q=+b.dataset.q;const gone=!q||!(bag[i].q+=q);if(gone)bag.splice(i,1);draw();(!gone&&$('lines').querySelector(`[data-i="${i}"][data-q="${q}"]`)||$('bag').querySelector('[data-close]')).focus()}};
@@ -118,9 +117,11 @@ let leaveY=0;addEventListener('scroll',()=>{if(!$('v-shop').hidden&&isShop(locat
 history.scrollRestoration='manual';
 addEventListener('hashchange',route);
 // Redraw everything in the chosen language, keeping filters, bag, size and scroll position.
-const render=()=>{translatePage();home();drawGifts();drawAdmin();panel();const m=F.max;setMax();$('max').value=F.max=Math.min(m,F.max);
+const render=rebuild=>{translatePage();home(rebuild);drawGifts();drawAdmin();panel();const m=F.max;setMax();$('max').value=F.max=Math.min(m,F.max);
  for(const [p,n] of nodes)n.innerHTML=card(p,F.z);shop();draw();thanks();
  if(!$('v-start').hidden)drawShelf();if(!$('v-prod').hidden&&cur)product(cur,1);drawWa()};
+// After a change in the admin panel.
+const refresh=()=>{facets();cards();clear();lastShop=null;bag=bag.filter(l=>l.box?l.box.every(get):get(l.s));if(cur&&!P.includes(cur))cur=null;render(true)};
 $('lang').onclick=()=>{const y=scrollY;lang=isAr()?'en':'ar';try{localStorage.setItem('note-lang',lang)}catch{}render();scrollTo({top:y,behavior:'instant'})};
 render();route();
 }

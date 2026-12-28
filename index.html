@@ -27,7 +27,7 @@
 <button id="next" class="arrow" aria-label="Next perfume"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
 <div class="marks"><div id="dots"></div><button id="play"><svg viewBox="0 0 24 24"><path class="a" d="M8 5v14M16 5v14"/><path class="b" d="M8 5l11 7-11 7z"/></svg></button></div>
 </div></div><p id="capSay" class="vh" role="status"></p></section></div>
-<div class="wrap sec gifts"><div class="top"><div><h2>Gift boxes</h2><p>Five small bottles for the price of four, or three large for the price of two. The lowest-priced bottle is free.</p></div><a class="btn alt" href="#gift-box">Build your own</a></div><div class="gSets" id="gSets"></div></div>
+<div class="wrap sec gifts"><div class="top"><div><h2>Gift boxes</h2><p>Five 30 ml bottles for the price of four, or three 50 ml or 100 ml bottles for the price of two. Each box holds one size, and the lowest-priced bottle is free.</p></div><a class="btn alt" href="#gift-box">Build your own</a></div><div class="gSets" id="gSets"></div></div>
 <div class="wrap sec shelf"><div class="top"><div><h2>From our shelves</h2><div class="seg" id="shelf" role="group" aria-label="From our shelves"><button data-l="best">Best sellers</button><button data-l="new">New in</button></div></div><a class="link" href="#shop">See all <span id="total" style="margin-inline-start:.3em"></span></a></div><div class="grid" id="homeGrid"></div></div>
 <nav class="cats" aria-label="Shop by category"><a href="#women" style="background:var(--beige)"><h2>Women</h2><span data-c="Women"></span><img src="img/rose.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/rose-open.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#men" style="background:var(--sand)"><h2>Men</h2><span data-c="Men"></span><img src="img/blue.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/blue-open.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#unisex" style="background:#cdb998"><h2>Unisex</h2><span data-c="Unisex"></span><img src="img/amber.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/amber-open.webp" alt="" loading="lazy" width="930" height="1500"></a></nav>
 <div class="wrap sec fam"><div><h2>Shop by scent</h2><ul id="fams"></ul></div><div class="famPic"><img id="famImg" src="img/pale-open.webp" alt="" loading="lazy" width="930" height="1500"></div></div>
@@ -43,13 +43,14 @@
 <div class="none" id="none" hidden><h2>No perfumes match</h2><p class="mute" style="margin:10px 0">Remove a filter or raise the price to see more.</p><button class="btn" data-clear>Clear all filters</button></div>
 </div></div></div></section>
 
-<section id="v-gift" hidden><div class="wrap pg"><h1 tabindex="-1">Build a gift box</h1><p class="mute">Choose a box and fill it with any perfumes you like. The lowest-priced bottle is free.</p>
+<section id="v-gift" hidden><div class="wrap pg"><h1 tabindex="-1">Build a gift box</h1><p class="mute">Choose a box size and fill it with any perfumes you like. Each box holds one bottle size, and the lowest-priced bottle is free.</p>
 <div class="gift"><div class="gSide"><div class="seg" id="gSize" role="group" aria-label="Box size"></div><div class="gTile" id="gBox"></div><div id="gPicked" class="picked"></div>
 <div class="gBar"><div><span id="gCount" role="status"></span><span id="gPrice"></span></div><button class="btn" id="gAdd"></button></div></div>
 <div><div class="chips" id="gCats" role="group" aria-label="Category"></div><ul id="gList"></ul></div></div></div></section>
 
-<section id="v-admin" hidden><div class="wrap pg"><h1 tabindex="-1">Admin panel</h1><p class="mute">Choose the perfumes in each list and their order. In this preview, changes show only on this device.</p>
-<div class="aTop"><div class="seg" id="aTabs" role="group" aria-label="Category"><button data-k="best">Best sellers</button><button data-k="new">New in</button></div><button class="link" id="aReset">Back to the samples</button><a class="link" href="#start">See the store</a><p id="aNote" role="status"></p></div>
+<section id="v-admin" hidden><div class="wrap pg"><h1 tabindex="-1">Admin panel</h1><p class="mute">Add, edit or hide perfumes, and choose the best sellers and the new ones. In this preview, changes show only on this device.</p>
+<div class="aTop"><div class="seg" id="aTabs" role="group" aria-label="Category"><button data-k="goods">Perfumes</button><button data-k="best">Best sellers</button><button data-k="new">New in</button></div><button class="link" id="aReset">Back to the samples</button><a class="link" href="#start">See the store</a><p id="aNote" role="status"></p></div>
+<div id="aGoods"><button class="btn" data-act="new">Add a perfume</button><ul id="aAll" class="aAll"></ul></div>
 <div class="aLists" id="aLists"><div><h2 id="aOnT"></h2><ul id="aOn"></ul></div><div><h2>More perfumes</h2><ul id="aOff"></ul></div></div></div></section>
 
 <section id="v-prod" hidden><div class="wrap" style="padding-top:12px"><div id="prod"></div></div><div class="wrap sec"><div class="top"><h2>Similar scents</h2></div><div class="grid" id="also"></div></div></section>
@@ -72,6 +73,11 @@
 
 <dialog id="menu" class="l" closedby="any" aria-label="Menu"><div class="bh"><h2>Menu</h2><button class="link" data-close>Close</button></div><div class="mid"><a href="#women">Women</a><a href="#men">Men</a><a href="#unisex">Unisex</a><a href="#best-sellers">Best sellers</a><a href="#new-in">New in</a><a href="#gift-box">Gift boxes</a><a href="#shop">All perfumes</a><button class="link" data-search >Search</button><h3>Shop by scent</h3><span id="menuFam"></span></div></dialog>
 <dialog id="fd" class="l" closedby="any" aria-label="Filters"><div class="bh"><h2>Filters</h2><button class="link" data-close>Close</button></div><div class="mid" id="side2" style="padding-top:0"></div><div><button class="btn full" data-close id="show"></button></div></dialog>
+<dialog id="aEdit" aria-labelledby="aeT"><div class="bh"><h2 id="aeT">Add a perfume</h2><button class="link" data-close>Close</button></div><div class="mid"><form id="aeForm"><div class="f">
+<label>Name in English<input id="aeName" required pattern=".*[^\s<>].*" maxlength="60" dir="ltr"></label><label>Name in Arabic<input id="aeAr" required pattern=".*[^\s<>].*" maxlength="60" dir="rtl"></label><label>Inspired by<input id="aeHouse" required pattern=".*[^\s<>].*" maxlength="60" list="aeHouses" dir="ltr"></label><datalist id="aeHouses"></datalist>
+<label class="h">Category<select id="aeCat"></select></label><label class="h">Liquid colour<select id="aeJ"></select></label><label>Scent family<select id="aeFam"></select></label>
+<label class="t">30 ml price<input id="aeP0" type="number" inputmode="numeric" min="1" max="9999" required></label><label class="t">50 ml price<input id="aeP1" type="number" inputmode="numeric" min="1" max="9999" required></label><label class="t">100 ml price<input id="aeP2" type="number" inputmode="numeric" min="1" max="9999" required></label></div>
+<button class="btn full">Save</button></form></div></dialog>
 <dialog id="bag" closedby="any" aria-labelledby="bt"><div class="bh"><h2 id="bt">Your bag</h2><button class="link" data-close>Close</button></div><div id="lines" class="mid"></div><div id="bagSum"></div></dialog>
 
 <script src="js/settings.js"></script>
