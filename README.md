@@ -14,6 +14,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 | `css/styles.css` | Colours, fonts, sizes and phone, tablet and desktop layouts |
 | `js/products.js` | The perfume list in both languages. Edit names, prices and scents here |
 | `js/i18n.js` | Arabic text, prices and counts |
+| `js/home.js` | Home page slider, scent finder and category tiles |
 | `js/store.js` | Shop, filters, sorting, product page, bag and checkout |
 | `img/` | Bottle photos, with the cap on and off |
 | `tools/build-single-file.py` | Packs everything into one HTML file for sending |
@@ -27,6 +28,6 @@ This is a preview. It does not take payments or send orders.
 
 - Real from the shop signs: the 30, 50 and 100 ml sizes, and the prices and accords of Bombshell, Valaya, Athenais and L'Interdit (except the L'Interdit 100 ml price).
 - Samples to replace: all other perfumes, prices and scents, and the delivery terms (QAR 20, free from QAR 200).
-- All bottle colours come from one retouched photo. Replace them with a photo of each product.
+- The shop uses the same bottle for every perfume, so all the photos are one retouched bottle photo in six liquid colours. Change a perfume's colour with `j` in `js/products.js`.
 - Check the use of other brands' names with a trademark adviser.
 - Have a native speaker review the Arabic text.

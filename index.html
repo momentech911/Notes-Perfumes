@@ -18,17 +18,18 @@
 <main>
 <section id="v-start">
 <div class="hero"><div class="wrap say" style="width:100%"><div><h1 tabindex="-1">Find your note</h1><p>Perfumes inspired by the world’s best-known scents, from QAR 30.</p></div><div class="go"><a class="btn" href="#women">Women</a><a class="btn alt" href="#men">Men</a></div></div>
-<div class="line" id="line"><a href="#valaya"><img src="img/pale.webp" alt="" width="930" height="1500"><span>Valaya</span></a>
-<a href="#delina"><img src="img/rose.webp" alt="" width="930" height="1500"><span>Delina</span></a>
-<a href="#athenais"><img src="img/yellow.webp" alt="" width="930" height="1500" fetchpriority="high"><span>Athenais</span></a>
-<a href="#cool-water"><img src="img/blue.webp" alt="" width="930" height="1500"><span>Cool Water</span></a>
-<a href="#baccarat-rouge-540"><img src="img/amber.webp" alt="" width="930" height="1500"><span>Baccarat Rouge 540</span></a>
-<a href="#black-opium"><img src="img/smoke.webp" alt="" width="930" height="1500"><span>Black Opium</span></a>
-</div></div>
+<section id="slider" aria-roledescription="carousel" aria-label="Featured perfumes">
+<div class="ring" id="ring"></div>
+<div class="under"><div class="wrap">
+<button id="prev" class="arrow" aria-label="Previous perfume"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+<div class="cap" id="cap"><h2 id="capName"></h2><p><span id="capBy"></span><b id="capPrice"></b></p><a class="link" id="capLink">View perfume</a></div>
+<button id="next" class="arrow" aria-label="Next perfume"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+<div class="marks"><div id="dots"></div><button id="play"><svg viewBox="0 0 24 24"><path class="a" d="M8 5v14M16 5v14"/><path class="b" d="M8 5l11 7-11 7z"/></svg></button></div>
+</div></div><p id="capSay" class="vh" role="status"></p></section></div>
 <div class="wrap sec"><div class="top"><h2>From our shelves</h2><a class="link" href="#shop">See all <span id="total" style="margin-inline-start:.3em"></span></a></div><div class="grid" id="homeGrid"></div></div>
-<nav class="cats" aria-label="Shop by category"><a href="#women" style="background:var(--beige)"><h2>Women</h2><span data-c="Women"></span><img src="img/rose.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#men" style="background:var(--sand)"><h2>Men</h2><span data-c="Men"></span><img src="img/blue.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#unisex" style="background:#cdb998"><h2>Unisex</h2><span data-c="Unisex"></span><img src="img/amber.webp" alt="" loading="lazy" width="930" height="1500"></a></nav>
+<nav class="cats" aria-label="Shop by category"><a href="#women" style="background:var(--beige)"><h2>Women</h2><span data-c="Women"></span><img src="img/rose.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/rose-open.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#men" style="background:var(--sand)"><h2>Men</h2><span data-c="Men"></span><img src="img/blue.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/blue-open.webp" alt="" loading="lazy" width="930" height="1500"></a><a href="#unisex" style="background:#cdb998"><h2>Unisex</h2><span data-c="Unisex"></span><img src="img/amber.webp" alt="" loading="lazy" width="930" height="1500"><img class="o" src="img/amber-open.webp" alt="" loading="lazy" width="930" height="1500"></a></nav>
 <div class="wrap sec fam"><div><h2>Shop by scent</h2><ul id="fams"></ul></div><div class="famPic"><img id="famImg" src="img/pale-open.webp" alt="" loading="lazy" width="930" height="1500"></div></div>
-<div style="background:var(--beige)"><div class="wrap sec wear"><div><h2>See what’s in the scent</h2><p>Every perfume lists its main accords, strongest at the top, just like the cards on our shelves. This is Valaya.</p><a class="link" href="#valaya">View Valaya</a></div><ul class="acc" id="homeAcc"></ul></div></div>
+<div style="background:var(--beige)"><div class="wrap sec wear"><div><h2>Which scents do you love?</h2><p>Pick up to three and we’ll show you the closest perfume.</p><div class="chips" id="chips" role="group" aria-label="Main accords"></div></div><div class="match" id="match"></div><p id="matchSay" class="vh" role="status"></p></div></div>
 </section>
 
 <section id="v-shop" hidden><div class="wrap pg"><h1 tabindex="-1" id="shopH">All perfumes</h1>
@@ -62,6 +63,7 @@
 
 <script src="js/i18n.js"></script>
 <script src="js/products.js"></script>
+<script src="js/home.js"></script>
 <script src="js/store.js"></script>
 
 </body></html>
