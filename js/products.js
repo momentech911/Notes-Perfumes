@@ -62,3 +62,19 @@ const PRODUCTS = [
     acc: ["warm spicy", "amber", "cinnamon", "leather", "sweet"],
     d: "Cinnamon and leather with a loud golden warmth.", dAr: "قرفة وجلد بدفء ذهبي جريء." },
 ].map((p, i) => ({ ...p, i }));
+
+// Lists shown as their own categories. Put the shop's real best sellers and newest perfumes here.
+const BEST_SELLERS = ["bombshell", "valaya", "sauvage", "athenais", "baccarat-rouge-540", "black-opium", "linterdit", "bleu-de-chanel"];
+const NEW_IN = ["la-vie-est-belle", "santal-33", "lost-cherry", "acqua-di-gio", "tobacco-vanille", "1-million", "good-girl", "coco-mademoiselle"];
+
+// Gift boxes. Small, medium and large bottles each have their own box and are never mixed.
+// A box costs the sum of its bottles minus the cheapest one: that bottle is free.
+const GIFT = {
+  boxes: [5, 3, 3], // bottles in a 30 ml, 50 ml and 100 ml box; one size per box
+  sets: [ // size: 0 = 30 ml, 1 = 50 ml, 2 = 100 ml
+    { name: "Women’s box", size: 0, items: ["bombshell", "valaya", "athenais", "black-opium", "delina"] },
+    { name: "Men’s box", size: 0, items: ["sauvage", "bleu-de-chanel", "aventus", "acqua-di-gio", "1-million"] },
+    { name: "Women’s box", size: 1, items: ["valaya", "delina", "coco-mademoiselle"] },
+    { name: "Men’s box", size: 2, items: ["sauvage", "bleu-de-chanel", "aventus"] },
+  ],
+};

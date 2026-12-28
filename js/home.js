@@ -5,14 +5,21 @@ const homeUi = ui => {
   const $ = id => document.getElementById(id);
 
   // ---- slider: bottles sit on an endless ring, the middle one is described underneath ----
-  const slides = ['athenais', 'cool-water', 'baccarat-rouge-540', 'valaya', 'black-opium', 'delina', 'oud-wood', 'bombshell'].map(ui.get);
-  const n = slides.length, stage = $('ring'), dots = $('dots');
+  // Hidden perfumes are left out; if all of these are hidden, the first ones in the shop are shown.
+  const chosen = ['athenais', 'cool-water', 'baccarat-rouge-540', 'valaya', 'black-opium', 'delina', 'oud-wood', 'bombshell'];
+  let slides, n, items, marks;
+  const stage = $('ring'), dots = $('dots');
   let pos = 0, target = 0, frame = 0, last = 0, shown = -1, playing = !calm.matches, held = false, onScreen = true, timer;
   const mod = i => ((i % n) + n) % n;
   const side = () => isAr() ? -1 : 1; // in Arabic the next bottle comes from the left
-  stage.innerHTML = slides.map((p, i) => `<a href="#${p.slug}" data-i="${i}" draggable="false">${ui.img(p.j, '', i ? '' : 'fetchpriority="high"')}</a>`).join('');
-  dots.innerHTML = slides.map((p, i) => `<button data-i="${i}"></button>`).join('');
-  const items = [...stage.children], marks = [...dots.children];
+  const build = () => {
+    slides = chosen.map(ui.get).filter(Boolean); if (!slides.length) slides = PRODUCTS.slice(0, 8);
+    n = slides.length;
+    stage.innerHTML = slides.map((p, i) => `<a href="#${p.slug}" data-i="${i}" draggable="false">${ui.img(p.j, '', i ? '' : 'fetchpriority="high"')}</a>`).join('');
+    dots.innerHTML = slides.map((p, i) => `<button data-i="${i}"></button>`).join('');
+    items = [...stage.children]; marks = [...dots.children];
+  };
+  build();
 
   const describe = () => {
     const i = mod(Math.round(target)), p = slides[i];
@@ -118,7 +125,8 @@ const homeUi = ui => {
   }
 
   // Redraw in the current language.
-  return () => {
+  return rebuild => {
+    if (rebuild) build();
     shown = -1; describe(); place(); setPlay(playing);
     marks.forEach((b, i) => b.setAttribute('aria-label', ui.nm(slides[i])));
     $('chips').innerHTML = choices.map(a => `<button data-a="${a}">${ui.Cap(a)}</button>`).join('');
