@@ -78,12 +78,12 @@ let noFocus=0,nav='',lastShop=null,shopY=0;
 let bag=[];try{bag=JSON.parse(localStorage.getItem('note-bag')||'[]').filter(l=>l.q>0&&(l.box?GIFT.boxes[l.box.length]&&l.box.every(get):get(l.s)?.p[l.z]))}catch{}
 // A bag line is a perfume {s: slug, z: size, q: quantity} or a gift box {box: [slugs], q}.
 const unit=l=>l.box?giftPrice(l.box):get(l.s).p[l.z],lineName=l=>l.box?L('Gift box'):nm(get(l.s)),lineSub=l=>l.box?giftSize(l.box.length):SZ(l.z),inBox=l=>l.box?`<span class="mute box">${l.box.map(s=>nm(get(s))).join(isAr()?'، ':', ')}</span>`:'';
-const sub=()=>bag.reduce((t,l)=>t+unit(l)*l.q,0),ship=()=>sub()>=200?0:20;
+const sub=()=>bag.reduce((t,l)=>t+unit(l)*l.q,0),ship=()=>sub()>=SHOP.freeDeliveryFrom?0:SHOP.delivery;
 const sums=()=>`<div class="sum"><span>${L('Subtotal')}</span><span>${money(sub())}</span></div><div class="sum"><span>${L('Delivery')}</span><span>${ship()?money(ship()):L('Free')}</span></div><div class="sum t"><span>${L('Total')}</span><span>${money(sub()+ship())}</span></div>`;
 const draw=()=>{try{localStorage.setItem('note-bag',JSON.stringify(bag))}catch{}
  const n=bag.reduce((t,l)=>t+l.q,0);$('n').textContent=n?`\u00a0(${n})`:'';
  $('lines').innerHTML=bag.map((l,i)=>{const p=lineName(l);return `<div class="ln"><div class="tile${l.box?' duo':''}">${l.box?l.box.slice(0,3).map(s=>img(get(s).j,'','')).join(''):img(get(l.s).j,'','')}</div><div><h3>${p}</h3><span class="mute">${lineSub(l)}</span>${inBox(l)}</div><span>${money(unit(l)*l.q)}</span><div class="qty"><div><button data-q="-1" data-i="${i}" aria-label="${L('One less')} ${p}">−</button><output>${l.q}</output><button data-q="1" data-i="${i}" aria-label="${L('One more')} ${p}">+</button></div><button data-q="0" data-i="${i}" aria-label="${L('Remove')} ${p}">${L('Remove')}</button></div></div>`}).join('')||`<h3>${L('Your bag is empty')}</h3><p class="mute" style="margin:8px 0 20px">${L('Start with a scent you already love.')}</p><a class="btn" href="#shop">${L('Shop all perfumes')}</a>`;
- $('bagSum').innerHTML=n?(ship()?`<p class="mute" style="margin-bottom:8px">${isAr()?`أضف ${money(200-sub())} للحصول على توصيل مجاني.`:`Add ${money(200-sub())} more for free delivery.`}</p>`:'')+sums()+`<a class="btn full" href="#checkout">${L('Check out')}</a>`:'';
+ $('bagSum').innerHTML=n?`<p class="mute">${!ship()?L('Your order has free delivery.'):isAr()?`أضف ${money(SHOP.freeDeliveryFrom-sub())} للحصول على توصيل مجاني.`:`Add ${money(SHOP.freeDeliveryFrom-sub())} more for free delivery.`}</p><div class="free" aria-hidden="true"><i style="transform:scaleX(${Math.min(1,sub()/SHOP.freeDeliveryFrom)})"></i></div>`+sums()+`<a class="btn full" href="#checkout">${L('Check out')}</a>`:'';
  $('side').innerHTML=`<h2>${L('Your order')}</h2>`+(n?`<ul>${bag.map(l=>`<li><span>${lineName(l)}${isAr()?'،':','} ${lineSub(l)}${l.q>1?' × '+l.q:''}${inBox(l)}</span><span>${money(unit(l)*l.q)}</span></li>`).join('')}</ul>${sums()}`:`<p>${L('Your bag is empty')}</p><a class="link" href="#shop">${L('Shop all perfumes')}</a>`);$('place').disabled=!n;$('place').style.opacity=n?1:.4};
 const add=(s,z)=>{const l=bag.find(l=>l.s===s&&l.z===z);l?l.q++:bag.push({s,z,q:1});draw();if(!$('bag').open)$('bag').showModal()};
 const addBox=box=>{const l=bag.find(l=>l.box&&l.box.join()===box.join());l?l.q++:bag.push({box:[...box],q:1});draw();if(!$('bag').open)$('bag').showModal()};
@@ -98,12 +98,16 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 let order;const thanks=()=>{if(!order)return;const {name,total,cash}=order,t=money(total);$('doneText').textContent=isAr()?`شكرًا لك، ${name}. إجمالي طلبك ${t}، والدفع ${cash?'نقدًا':'بالبطاقة'} عند الاستلام.`:`Thank you, ${name}. Your total is ${t}, paid by ${cash?'cash':'card'} on delivery.`};
 $('form').onsubmit=e=>{e.preventDefault();if(!bag.length)return;order={name:$('name').value.trim(),total:sub()+ship(),cash:$('cash').checked};thanks();bag=[];draw();e.target.reset();location.hash='order-placed'};
 
+// ---- WhatsApp ----
+const drawWa=()=>{const p=document.body.dataset.v==='prod'&&cur,m=isAr()?`مرحبًا NOTE، ${p?`أريد الاستفسار عن عطر ${nm(p)}.`:'لدي استفسار عن العطور.'}`:`Hello NOTE, ${p?`I have a question about ${nm(p)}.`:'I have a question about your perfumes.'}`;
+ $('wa').href=`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(m)}`};
+
 // ---- routes ----
 
 const route=ev=>{const h=location.hash.slice(1),p=get(h),c=CAT.find(c=>c.toLowerCase()===h),f=FAM[h],v=p?'prod':isShop(h)?'shop':h==='gift-box'?'gift':h==='checkout'?'checkout':h==='order-placed'&&$('doneText').textContent?'done':'start';
  const was=!$('v-shop').hidden;if(was&&v!=='shop')shopY=leaveY;
  for(const x of['start','shop','gift','prod','checkout','done'])$('v-'+x).hidden=x!==v;
- if(p)product(p);if(v==='start')drawShelf();
+ document.body.dataset.v=v;if(p)product(p);drawWa();if(v==='start')drawShelf();
  const back=ev&&!nav&&!was&&h===lastShop;
  if(v==='shop'){if(!nav&&h!==lastShop)clear();if(f){if(h!==lastShop){clear();F.cat='';F.fam.add(h)}}else F.cat=c||'';F.col=COL[h]?h:'';lastShop=h;shop()}
  document.querySelectorAll('header nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -115,7 +119,7 @@ addEventListener('hashchange',route);
 // Redraw everything in the chosen language, keeping filters, bag, size and scroll position.
 const render=()=>{translatePage();home();drawGifts();panel();const m=F.max;setMax();$('max').value=F.max=Math.min(m,F.max);
  for(const [p,n] of nodes)n.innerHTML=card(p,F.z);shop();draw();thanks();
- if(!$('v-start').hidden)drawShelf();if(!$('v-prod').hidden&&cur)product(cur,1)};
+ if(!$('v-start').hidden)drawShelf();if(!$('v-prod').hidden&&cur)product(cur,1);drawWa()};
 $('lang').onclick=()=>{const y=scrollY;lang=isAr()?'en':'ar';try{localStorage.setItem('note-lang',lang)}catch{}render();scrollTo({top:y,behavior:'instant'})};
 render();route();
 }

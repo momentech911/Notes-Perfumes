@@ -16,6 +16,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 | `js/i18n.js` | Arabic text, prices and counts |
 | `js/home.js` | Home page slider, scent finder and category tiles |
 | `js/gifts.js` | Gift boxes: ready-made sets and the page where the shopper fills a box |
+| `js/settings.js` | WhatsApp number and delivery price |
 | `js/store.js` | Shop, filters, sorting, product page, bag and checkout |
 | `img/` | Bottle photos, with the cap on and off |
 | `tools/build-single-file.py` | Packs everything into one HTML file for sending |

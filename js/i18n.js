@@ -6,6 +6,8 @@ const AR = {
   'From our shelves': 'من رفوفنا', 'See all': 'عرض الكل', 'Shop by scent': 'تسوّق حسب الرائحة', 
   'Shop': 'المتجر', 'Scents': 'الروائح', 'Delivery': 'التوصيل', 'QAR 20 across Qatar. Free on orders of QAR 200 or more.': '20 ر.ق لجميع مناطق قطر. مجاني للطلبات بقيمة 200 ر.ق أو أكثر.',
   'NOTE makes its own perfumes. Names such as Bombshell or Sauvage belong to their owners and only say which scent inspired ours; NOTE is not connected to those brands. Preview store: the range, scent details, most prices and delivery terms are samples.': 'تصنع NOTE عطورها الخاصة. أسماء مثل بومبشل أو سوفاج ملك لأصحابها، ونذكرها فقط لتوضيح الرائحة التي استوحينا منها عطرنا، ولا علاقة لـ NOTE بتلك العلامات. هذا متجر تجريبي: المجموعة وتفاصيل الروائح ومعظم الأسعار وشروط التوصيل أمثلة فقط.',
+  // offer bar, bag and WhatsApp
+  'Free delivery on orders of QAR 200 or more': 'توصيل مجاني للطلبات من 200 ر.ق', 'Gift boxes: one bottle free': 'بوكس الهدايا: زجاجة مجانًا', 'Your order has free delivery.': 'طلبك يشمل التوصيل المجاني.', 'Chat with us on WhatsApp': 'تواصل معنا على واتساب',
   // categories and gift boxes
   'Best sellers': 'الأكثر مبيعًا', 'New in': 'جديدنا', 'Gift boxes': 'بوكس الهدايا', 'Oud, leather and tobacco': 'عود وجلود وتبغ', 'Vanilla': 'فانيلا',
   'One bottle free': 'زجاجة مجانًا', 'Five small bottles for the price of four, or three large for the price of two. The lowest-priced bottle is free.': '5 زجاجات صغيرة بسعر 4، أو 3 كبيرة بسعر 2. الزجاجة الأقل سعرًا مجانًا.', 'Build your own': 'كوّن البوكس بنفسك', 'Build a gift box': 'كوّن بوكس الهدايا', 'Choose a box and fill it with any perfumes you like. The lowest-priced bottle is free.': 'اختر حجم البوكس واملأه بالعطور التي تحبها. الزجاجة الأقل سعرًا مجانًا.', 'Box size': 'حجم البوكس',
