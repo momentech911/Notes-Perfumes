@@ -14,6 +14,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 | `css/styles.css` | Colours, fonts, sizes and phone, tablet and desktop layouts |
 | `js/products.js` | The perfume list in both languages. Edit names, prices and scents here |
 | `js/i18n.js` | Arabic text, prices and counts |
+| `js/home.js` | Home page slider, scent finder and category tiles |
 | `js/store.js` | Shop, filters, sorting, product page, bag and checkout |
 | `img/` | Bottle photos, with the cap on and off |
 | `tools/build-single-file.py` | Packs everything into one HTML file for sending |

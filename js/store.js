@@ -11,14 +11,14 @@ const art=p=>`<article class="card">${card(p,F.z)}</article>`;
 
 // ---- home ----
 $('total').textContent=P.length;
-const heroNames=[...document.querySelectorAll('#line a')];
-const home=()=>{$('homeAcc').innerHTML=accs(get('valaya'),6);
- heroNames.forEach(a=>a.querySelector('span').textContent=nm(get(a.hash.slice(1))));
+const drawHome=homeUi({img,nm,by,Cap,get});
+const home=()=>{drawHome();
  document.querySelectorAll('[data-c]').forEach(e=>e.textContent=perfumes(P.filter(p=>p.cat===e.dataset.c).length));
  $('fams').innerHTML=Object.entries(FAM).map(([k,v])=>`<li><a href="#${k}" data-f="${k}">${L(v)}<span>${perfumes(P.filter(p=>p.fam===k).length)}</span></a></li>`).join('');
  $('menuFam').innerHTML=Object.entries(FAM).map(([k,v])=>`<a class="s" href="#${k}">${L(v)}</a>`).join('')};
+let famNow='floral';
 const FP={floral:'pale-open',fresh:'blue-open',sweet:'rose-open',woody:'smoke-open',amber:'amber-open',musky:'yellow-open'};
-$('fams').onpointerover=$('fams').onfocusin=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f)$('famImg').src=window.IMG?.[FP[f]]||`img/${FP[f]}.webp`};
+$('fams').onpointerover=$('fams').onfocusin=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f&&f!==famNow){famNow=f;const m=$('famImg');m.src=window.IMG?.[FP[f]]||`img/${FP[f]}.webp`;if(!calm.matches)m.animate([{opacity:.2},{opacity:1}],{duration:350,easing:'ease-out'})}};
 
 // ---- shop: filters, size, sort ----
 const F={cat:'',q:'',max:110,want:null,z:2,fam:new Set,acc:new Set,house:new Set,j:new Set},label=(k,v)=>k==='fam'?L(FAM[v]):k==='j'?col(v):Cap(v);
