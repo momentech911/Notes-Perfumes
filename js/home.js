@@ -27,11 +27,11 @@ const homeUi = ui => {
     if (shown === i) return;
     shown = i;
     $('capName').textContent = ui.nm(p);
-    $('capAcc').textContent = ui.list(p.acc.slice(0, 3));
     // The accord line changes shape and colour in place, together with the bottle.
     const line = $('capLine'), w = ui.weights(p); line.style.setProperty('--liq', ui.liq(p));
-    if (!line.children.length) line.innerHTML = '<i></i>'.repeat(6);
+    if (!line.children.length) line.innerHTML = '<i></i>'.repeat(3);
     [...line.children].forEach((s, k) => s.style.setProperty('--w', w[k] || 0));
+    $('capAcc').innerHTML = w.map((x, k) => `<span style="--w:${x}">${ui.Cap(p.acc[k])}</span>`).join(' ');
     $('capBy').textContent = ui.by(p);
     $('capPrice').textContent = L('From') + ' ' + money(p.p[0]);
     $('capName').href = '#' + p.slug;
@@ -93,6 +93,7 @@ const homeUi = ui => {
   });
   stage.addEventListener('pointermove', e => {
     if (!drag || !e.isPrimary) return;
+    if (e.pointerType === 'mouse' && !e.buttons) return drop(e); // released outside the ring
     if (!dragged) {
       const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
       if (Math.max(dx, dy) < 7) return;
