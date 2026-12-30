@@ -15,6 +15,7 @@ const giftUi = ui => {
 
   // ---- the page where a box is filled ----
   let z = 0, n = GIFT.boxes[0], picks = [], cat = '';
+  const note = t => { $('gNote').textContent = t; };
   const fill = to => { // counts, price and the box itself
     const left = n - picks.length;
     $('gBox').innerHTML = box(picks, n, '');
@@ -28,16 +29,18 @@ const giftUi = ui => {
     $('gAdd').textContent = left ? (isAr() ? `اختر ${left === 1 ? 'عطرًا واحدًا' : left === 2 ? 'عطرين' : left + ' عطور'} لإكمال البوكس` : `Choose ${left} more`) : L('Add to bag');
     $('gList').querySelectorAll('[data-pick]').forEach(b => {
       const c = picks.filter(s => s === b.dataset.pick).length;
-      b.disabled = !left; b.querySelector('span').textContent = c ? `${L('Add')} (${c})` : L('Add');
+      b.disabled = !left; b.querySelector('span').textContent = c ? `${L('Add')} (${c})` : L('Add'); b.previousElementSibling.hidden = !c;
     });
   };
   const list = () => {
     $('gCats').innerHTML = ['', 'Women', 'Men', 'Unisex'].map(c => `<button data-c="${c}" aria-pressed="${c === cat}">${L(c || 'All')}</button>`).join('');
-    $('gList').innerHTML = PRODUCTS.filter(p => !cat || p.cat === cat).map(p => `<li>${ui.img(p.j, '')}<div><h3>${ui.nm(p)}</h3><p class="mute">${ui.by(p)}</p></div><button data-pick="${p.slug}" aria-label="${L('Add')}: ${ui.nm(p)}"><span></span></button></li>`).join('');
+    $('gList').innerHTML = PRODUCTS.filter(p => !cat || p.cat === cat).map(p => `<li>${ui.img(p.j, '')}<div><h3>${ui.nm(p)}</h3><p class="mute">${ui.by(p)}</p></div><div class="gStep"><button data-less="${p.slug}" hidden aria-label="${L('Remove')}: ${ui.nm(p)}">−</button><button data-pick="${p.slug}" aria-label="${L('Add')}: ${ui.nm(p)}"><span></span></button></div></li>`).join('');
   };
-  $('gSize').onclick = e => { const b = e.target.closest('button'); if (b) { z = +b.dataset.z; n = GIFT.boxes[z]; picks = picks.slice(0, n); fill(); } };
+  $('gSize').onclick = e => { const b = e.target.closest('button'); if (b) { z = +b.dataset.z; n = GIFT.boxes[z]; const cut = picks.length > n; picks = picks.slice(0, n); fill();
+    note(cut ? (isAr() ? `أبقينا أول ${n} عطور، لأن هذا البوكس يتسع لـ ${n} زجاجات.` : `We kept your first ${n} perfumes. This box holds ${n} bottles.`) : ''); } };
   $('gCats').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; list(); fill(); $('gCats').querySelector('[aria-pressed=true]').focus(); } };
-  $('gList').onclick = e => { const b = e.target.closest('[data-pick]'); if (b && picks.length < n) { picks.push(b.dataset.pick); fill(picks.length - 1); if (b.disabled) $('gAdd').focus({ preventScroll: true }); } };
+  $('gList').onclick = e => { const m = e.target.closest('[data-less]'); if (m) { picks.splice(picks.lastIndexOf(m.dataset.less), 1); note(''); fill(); if (m.hidden) m.nextElementSibling.focus(); return; }
+    const b = e.target.closest('[data-pick]'); if (b && picks.length < n) { picks.push(b.dataset.pick); note(''); fill(picks.length - 1); if (b.disabled) $('gAdd').focus({ preventScroll: true }); } };
   $('gPicked').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { picks.splice(+b.dataset.rm, 1); fill(); ($('gPicked').querySelector('button') || $('gSize').querySelector('button')).focus(); } };
   $('gAdd').onclick = () => { if (picks.length === n) { ui.addBox(z, [...picks]); picks = []; fill(); } };
 
@@ -51,7 +54,7 @@ const giftUi = ui => {
   // Redraw in the current language.
   return () => {
     picks = picks.filter(ui.get); // a perfume hidden in the admin panel
-    $('gSets').innerHTML = GIFT.sets.map((g, i) => !g.items.every(ui.get) ? '' : `<article><div class="gTile">${box(g.items, g.items.length)}<span class="badge">${L('One bottle free')}</span></div>
+    $('gSets').innerHTML = GIFT.sets.map((g, i) => !g.items.every(ui.get) ? '' : `<article><div class="gTile">${box(g.items, g.items.length)}${i ? '' : `<span class="badge">${L('One bottle free')}</span>`}</div>
 <h3>${L(g.name)}</h3><p>${giftSize(g.size)}</p><p class="mute">${names(g.items)}</p>
 <div class="gPay"><span>${prices(g.size, g.items)}</span></div><div class="gAct"><button class="btn" data-box="${i}" aria-label="${L('Add to bag')}: ${L(g.name)}، ${giftSize(g.size)}">${L('Add to bag')}</button><a class="link" href="#gift-box" data-edit="${i}">${L('Change perfumes')}</a></div></article>`).join('');
     $('gSize').innerHTML = GIFT.boxes.map((k, i) => `<button data-z="${i}"><b>${L(['Small', 'Medium', 'Large'][i])}</b><span>${k} × ${size([30, 50, 100][i])}</span></button>`).join('');

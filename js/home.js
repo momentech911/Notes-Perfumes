@@ -9,13 +9,13 @@ const homeUi = ui => {
   const chosen = ['athenais', 'cool-water', 'baccarat-rouge-540', 'valaya', 'black-opium', 'delina', 'oud-wood', 'bombshell'];
   let slides, n, items, marks;
   const stage = $('ring'), dots = $('dots');
-  let pos = 0, target = 0, frame = 0, last = 0, shown = -1, playing = !calm.matches, held = false, onScreen = true, timer;
+  let pos = 0, target = 0, frame = 0, last = 0, shown = -1, spread = 1, playing = !calm.matches, timer;
   const mod = i => ((i % n) + n) % n;
   const side = () => isAr() ? -1 : 1; // in Arabic the next bottle comes from the left
   const build = () => {
     slides = chosen.map(ui.get).filter(Boolean); if (!slides.length) slides = PRODUCTS.slice(0, 8);
     n = slides.length;
-    stage.innerHTML = slides.map((p, i) => `<a href="#${p.slug}" data-i="${i}" draggable="false">${ui.img(p.j, '', i ? '' : 'fetchpriority="high"')}</a>`).join('');
+    stage.innerHTML = slides.map((p, i) => `<a href="#${p.slug}" data-i="${i}" draggable="false" tabindex="-1" aria-hidden="true">${ui.img(p.j, '', i ? '' : 'fetchpriority="high"')}</a>`).join('');
     dots.innerHTML = slides.map((p, i) => `<button data-i="${i}"></button>`).join('');
     items = [...stage.children]; marks = [...dots.children];
   };
@@ -24,66 +24,93 @@ const homeUi = ui => {
   const describe = () => {
     const i = mod(Math.round(target)), p = slides[i];
     marks.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-    items.forEach((a, k) => { a.tabIndex = k === i ? 0 : -1; a.setAttribute('aria-hidden', k !== i); });
     if (shown === i) return;
     shown = i;
     $('capName').textContent = ui.nm(p);
+    $('capAcc').textContent = ui.list(p.acc.slice(0, 3));
+    // The accord line changes shape and colour in place, together with the bottle.
+    const line = $('capLine'), w = ui.weights(p); line.style.setProperty('--liq', ui.liq(p));
+    if (!line.children.length) line.innerHTML = '<i></i>'.repeat(6);
+    [...line.children].forEach((s, k) => s.style.setProperty('--w', w[k] || 0));
     $('capBy').textContent = ui.by(p);
     $('capPrice').textContent = L('From') + ' ' + money(p.p[0]);
-    $('capLink').href = '#' + p.slug;
-    if (!calm.matches) $('cap').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+    $('capName').href = '#' + p.slug;
+    if (!calm.matches) $('cap').animate([{ opacity: 0, transform: `translateX(${dir * side() * 10}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
   };
   const place = () => {
-    const gap = stage.clientHeight * .5;
+    const gap = width() * spread;
     items.forEach((a, i) => {
-      const d = mod(i - pos + n / 2) - n / 2, far = Math.abs(d), s = 1 - .24 * Math.min(far, 1) - .05 * Math.max(far - 1, 0);
+      const d = mod(i - pos + n / 2) - n / 2, far = Math.abs(d), s = 1 - .3 * Math.min(far, 1) - .05 * Math.max(far - 1, 0);
       a.style.transform = `translateX(-50%) translateX(${d * gap * side()}px) scale(${s})`;
       a.style.opacity = Math.max(0, Math.min(1, 4 - far));
       a.style.visibility = far > 3.95 ? 'hidden' : '';
       a.style.zIndex = 9 - Math.round(far);
     });
   };
+  const width = () => stage.clientHeight * (innerWidth > 760 ? .56 : .5); // distance between two bottles
+  // A pause button or reduced motion stops the slider. Anything else (pointer over it, keyboard focus, a finger down, hidden tab) only holds it.
+  // After an arrow, a swipe or a dot it waits IDLE and carries on in the direction the shopper chose.
+  const DWELL = 4500, IDLE = 6000, AUTO = 7, USER = 11;
+  let dir = 1, until = 0, vel = 0, w = USER; const holds = new Set();
   const tick = t => {
-    const dt = Math.min(t - last, 50); last = t;
-    pos += (target - pos) * (1 - Math.exp(-dt / 130));
-    if (calm.matches || Math.abs(target - pos) < .002) pos = target;
+    const dt = Math.min(t - last, 50) / 1000; last = t;
+    const x = pos - target, a = vel + w * x, k = Math.exp(-w * dt);
+    pos = target + (x + a * dt) * k; vel = (vel - w * a * dt) * k;
+    if (calm.matches || Math.abs(target - pos) < .002 && Math.abs(vel) < .02) { pos = target; vel = 0; }
     place();
     frame = pos === target ? 0 : requestAnimationFrame(tick);
   };
-  const go = to => { target = to; describe(); if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
-  const nearest = i => { const d = mod(i - target); return target + (d > n / 2 ? d - n : d); };
+  const go = (to, speed = USER) => { target = to; w = speed; describe(); if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  const nearest = i => { const d = mod(i - target); return target + (d > n / 2 || d === n / 2 && dir < 0 ? d - n : d); };
   const say = () => { $('capSay').textContent = `${ui.nm(slides[mod(target)])}، ${mod(target) + 1} / ${n}`.replace('،', isAr() ? '،' : ','); };
 
-  // It moves by itself until someone takes over, and never while it is off screen or being pointed at.
-  const schedule = () => { clearInterval(timer); if (playing) timer = setInterval(() => { if (!held && onScreen && !document.hidden && !document.querySelector('dialog[open]')) go(target + 1); }, 4200); };
-  const setPlay = on => { playing = on; $('play').classList.toggle('off', !on); $('play').setAttribute('aria-label', L(on ? 'Pause slider' : 'Play slider')); schedule(); };
-  const user = to => { setPlay(false); go(to); say(); };
+  const arm = ms => { clearTimeout(timer); if (playing && !holds.size) timer = setTimeout(() => { if (!document.querySelector('dialog[open]')) go(Math.round(target) + dir, AUTO); arm(DWELL); }, ms); };
+  const hold = (why, on) => { if (on === holds.has(why)) return; holds[on ? 'add' : 'delete'](why); arm(Math.max(DWELL, until - performance.now())); };
+  const setPlay = on => { playing = on; $('play').classList.toggle('off', !on); $('play').setAttribute('aria-label', L(on ? 'Pause slider' : 'Play slider')); arm(DWELL); };
+  const user = (to, from = target) => { dir = Math.sign(to - from) || dir; until = performance.now() + IDLE; holds.delete('hover'); go(to); say(); arm(IDLE); };
   $('prev').onclick = () => user(Math.round(target) - 1);
   $('next').onclick = () => user(Math.round(target) + 1);
   $('play').onclick = () => setPlay(!playing);
   dots.onclick = e => { const b = e.target.closest('button'); if (b) user(nearest(+b.dataset.i)); };
   const hero = $('slider');
-  hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = true; });
-  hero.addEventListener('pointerleave', () => { held = false; });
-  hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) held = true; });
-  hero.addEventListener('focusout', () => { held = false; });
-  hero.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); user(Math.round(target) + k * side()); if (stage.contains(document.activeElement)) items[mod(target)].focus({ preventScroll: true }); } });
-  new IntersectionObserver(e => { onScreen = e.at(-1).isIntersecting; }, { threshold: .3 }).observe(stage);
+  for (const el of [stage, $('cap')]) {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold('hover', true); });
+    el.addEventListener('pointerleave', () => hold('hover', false));
+  }
+  hero.addEventListener('focusin', e => hold('focus', e.target.id !== 'play' && e.target.matches(':focus-visible')));
+  hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) hold('focus', false); });
+  document.addEventListener('visibilitychange', () => hold('tab', document.hidden));
+  calm.addEventListener('change', () => { if (calm.matches) setPlay(false); });
+  hero.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); user(Math.round(target) + k * side()); } });
+  new IntersectionObserver(e => { hold('screen', !e.at(-1).isIntersecting); }, { threshold: .3 }).observe(stage);
 
   let drag = null, dragged = false;
-  stage.addEventListener('pointerdown', e => { if (e.button) return; dragged = false; drag = { x: e.clientX, from: pos, lx: e.clientX, lt: e.timeStamp, v: 0 }; });
-  stage.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (!dragged) { if (Math.abs(dx) < 7) return; dragged = true; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); setPlay(false); cancelAnimationFrame(frame); frame = 0; }
-    const dt = e.timeStamp - drag.lt; if (dt > 0) drag.v = .6 * drag.v + .4 * (e.clientX - drag.lx) / dt;
-    drag.lx = e.clientX; drag.lt = e.timeStamp;
-    const step = stage.clientHeight * .5 * side();
-    pos = drag.from - dx / step; target = Math.round(pos); place(); describe();
+  const step = () => width() * side();
+  stage.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary) return;
+    cancelAnimationFrame(frame); frame = 0; vel = 0; dragged = false; hold('press', true);
+    drag = { x: e.clientX, y: e.clientY, from: pos, start: Math.round(target), pts: [] };
   });
-  const drop = () => {
-    if (drag && dragged) { const step = stage.clientHeight * .5 * side(); user(Math.round(pos - Math.max(-1, Math.min(1, drag.v * 160 / step)))); }
-    drag = null; stage.classList.remove('drag');
+  stage.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    if (!dragged) {
+      const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+      if (Math.max(dx, dy) < 7) return;
+      if (dy > dx) return drop(e);
+      dragged = true; drag.x = e.clientX; stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
+    }
+    drag.pts.push([e.timeStamp, e.clientX]); while (e.timeStamp - drag.pts[0][0] > 100) drag.pts.shift();
+    pos = drag.from - (e.clientX - drag.x) / step(); target = Math.round(pos); place(); describe();
+  });
+  const drop = e => {
+    if (!drag) return;
+    const d = drag, a = d.pts[0], b = d.pts.at(-1); drag = null; stage.classList.remove('drag'); hold('press', false);
+    if (!dragged) return go(d.start);
+    const v = e.type === 'pointerup' && b[0] > a[0] && e.timeStamp - b[0] < 80 ? -(b[1] - a[1]) / (b[0] - a[0]) : 0;
+    vel = Math.max(-8, Math.min(8, v * 1000 / step()));
+    const s = Math.sign(vel);
+    user(Math.abs(v) < .3 ? Math.round(pos) : s > 0 ? Math.ceil(pos - .15) : Math.floor(pos + .15), d.start);
+    setTimeout(() => { dragged = false; });
   };
   stage.addEventListener('pointerup', drop);
   stage.addEventListener('pointercancel', drop);
@@ -93,6 +120,11 @@ const homeUi = ui => {
     if (+a.dataset.i !== mod(target)) { e.preventDefault(); user(nearest(+a.dataset.i)); }
   });
   new ResizeObserver(place).observe(stage);
+  // On the first view the bottles open out from the middle, once.
+  if (!calm.matches && !scrollY) {
+    let t0; const open = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 900); spread = 1 - .22 * (1 - k) ** 3; if (!frame) place(); if (k < 1) requestAnimationFrame(open); };
+    spread = .78; requestAnimationFrame(open);
+  }
 
   // ---- scent finder: pick up to three accords, see the closest perfume ----
   const picks = ['musky', 'citrus'];
@@ -107,8 +139,8 @@ const homeUi = ui => {
     // Always show the chosen accords, even when they sit low in the list.
     const top = p.acc.map((a, i) => ({ a, i })).filter(({ a, i }) => i < len || picks.includes(a)).slice(0, 7);
     box.innerHTML = `<a class="mPic" href="#${p.slug}" tabindex="-1" aria-hidden="true">${ui.img(p.j + '-open', '')}</a><div><p class="mute">${L('Your closest match')}</p><h3>${ui.nm(p)}</h3><p class="mute">${ui.by(p)}</p>
-<ul class="acc">${top.map(({ a, i }) => `<li class="${picks.includes(a) ? 'hit' : ''}">${ui.Cap(a)}<i style="width:${Math.round(100 - i * 58 / Math.max(p.acc.length - 1, 4))}%"></i></li>`).join('')}</ul>
-<div class="mGo"><a class="btn" href="#${p.slug}">${L('View perfume')}</a>${rest.length ? `<p>${L('Also close:')} ${rest.slice(0, 2).map(r => `<a href="#${r.p.slug}">${ui.nm(r.p)}</a>`).join(isAr() ? '، ' : ', ')}</p>` : ''}</div></div>`;
+<ul class="acc">${top.map(({ a, i }) => `<li class="${picks.includes(a) ? 'hit' : ''}" style="--liq:${ui.liq(p)}">${ui.Cap(a)}<i style="width:${Math.round(100 - i * 58 / Math.max(p.acc.length - 1, 4))}%"></i></li>`).join('')}</ul>
+<div class="mGo"><a class="btn" href="#${p.slug}">${L('View perfume')}</a>${rest.length ? `<p>${L('Similar matches:')} ${rest.slice(0, 2).map(r => `<a href="#${r.p.slug}">${ui.nm(r.p)}</a>`).join(isAr() ? '، ' : ', ')}</p>` : ''}</div></div>`;
   };
   $('chips').onclick = e => {
     const a = e.target.closest('button')?.dataset.a; if (!a) return;
@@ -117,6 +149,9 @@ const homeUi = ui => {
     find();
     const r = rank()[0]; $('matchSay').textContent = r ? `${L('Your closest match')}: ${ui.nm(r.p)}` : L('Pick a scent to see your match.');
   };
+
+  // The bars grow when the finder is first seen, not while it is still far down the page.
+  new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { $('match').classList.add('seen'); o.disconnect(); } }, { threshold: .35 }).observe($('match'));
 
   // ---- category tiles: the cap comes off on hover, or on touch screens when the tile reaches the middle ----
   if (matchMedia('(hover:none)').matches) {
